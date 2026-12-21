@@ -18,6 +18,16 @@ $color-hover-link: rgb(0, 60, 94);
 
 body{
   font-family: $font-stack-system !important;
+
+  // lms-course.css sets Open Sans on these directly, so they would not inherit the font above.
+  h1, h2, h3, h4, h5, h6, p, label {
+    font-family: inherit;
+  }
+}
+
+// Match the question text size to the answer choices.
+.xmodule_display.xmodule_ProblemBlock div.problem .choicegroup legend {
+  font-size: var(--base-font-size, 18px);
 }
 
 .navbar-brand {
