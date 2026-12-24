@@ -18,6 +18,21 @@ $color-hover-link: rgb(0, 60, 94);
 
 body{
   font-family: $font-stack-system !important;
+
+  // lms-course.css sets Open Sans on these directly, so they would not inherit the font above.
+  // Keep the `body` nesting: this file loads before lms-course.css, so these rules only win
+  // because `body h1` out-ranks the upstream `h1`.
+  h1, h2, h3, h4, h5, h6, p, label,
+  [data-init="HtmlBlock"] :is(h1, h2, h3, h4, h5, h6),
+  .problem :is(button, input, select, textarea) {
+    font-family: inherit;
+  }
+}
+
+// Match the question text size to the answer choices, for every problem type.
+.xmodule_display.xmodule_ProblemBlock div.problem .choicegroup legend,
+.xmodule_display.xmodule_ProblemBlock div.problem label.problem-group-label {
+  font-size: var(--base-font-size, 18px);
 }
 
 .navbar-brand {
