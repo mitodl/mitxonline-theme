@@ -100,11 +100,11 @@
   <%include file="widgets/segment-io-footer.html" />
 % endif
 ## AskTIM Support launcher, the same bundle and gate as the MFE footer (lehrer Footer.jsx).
-## footer_css_urls is only set by the branding API, which caches this HTML and serves it
+## Only the branding API passes footer_css_urls, and it caches this HTML and serves it
 ## to everyone, so the learner's details must never be rendered there.
 <%
   support_api_url = getattr(settings, 'CONTACT_US_SUPPORT_API_URL', None)
-  show_support_launcher = support_api_url and not footer_css_urls and request.user.is_authenticated
+  show_support_launcher = support_api_url and 'footer_css_urls' not in context.keys() and request.user.is_authenticated
 %>
 % if show_support_launcher:
   <%
