@@ -10,6 +10,7 @@
   from lms.djangoapps.branding.api import get_footer
   from openedx.core.djangoapps.lang_pref.api import footer_language_selector_is_enabled
   from openedx.core.djangoapps.site_configuration import helpers as configuration_helpers
+  from openedx.core.djangolib.js_utils import dump_js_escaped_json
 %>
 <%
   platform_name = configuration_helpers.get_value('platform_name', settings.PLATFORM_NAME)
@@ -98,8 +99,51 @@
   <%include file="widgets/segment-io.html" />
   <%include file="widgets/segment-io-footer.html" />
 % endif
-% if appzi_url := getattr(settings, 'APPZI_URL', None):
-  <script async src="${appzi_url}"></script>
+## AskTIM Support launcher, the same bundle and gate as the MFE footer (lehrer Footer.jsx).
+## footer_css_urls is only set by the branding API, which caches this HTML and serves it
+## to everyone, so the learner's details must never be rendered there.
+<%
+  support_api_url = getattr(settings, 'CONTACT_US_SUPPORT_API_URL', None)
+  show_support_launcher = support_api_url and not footer_css_urls and request.user.is_authenticated
+%>
+% if show_support_launcher:
+  <%
+    support_requester = {
+      "user_email": request.user.email,
+      "user_name": getattr(getattr(request.user, 'profile', None), 'name', None),
+      "user_username": request.user.username,
+    }
+    support_chat = {
+      "apiUrl": support_api_url,
+      "requestBody": {key: value for key, value in support_requester.items() if value},
+    }
+  %>
+  <script>
+    (function() {
+      var chat = ${support_chat | n, dump_js_escaped_json};
+      var path = window.location.pathname;
+      try {
+        path = decodeURIComponent(path);
+      } catch (e) { /* a stray % is not valid encoding */ }
+      var match = path.match(/\/(course-v1:[^/+]+\+[^/+]+\+[^/+?#]+)/);
+
+      fetch('/ol-openedx-chat/api/contact-us-enabled/' + (match ? match[1] : ''), {credentials: 'same-origin'})
+        .then(function(response) { return response.ok ? response.json() : null; })
+        .then(function(data) {
+          if (!data || data.enabled !== true) {
+            return;
+          }
+          var script = document.createElement('script');
+          script.src = '/learn/static/smoot-design/contactUsLauncher.umd.js';
+          script.async = true;
+          script.onload = function() {
+            window.contactUsLauncher.init({settings: {chat: chat}});
+          };
+          document.head.appendChild(script);
+        })
+        .catch(function(error) { console.error('AskTIM Support launcher:', error); });
+    }());
+  </script>
 % endif
 % if footer_css_urls:
   % for url in footer_css_urls:
